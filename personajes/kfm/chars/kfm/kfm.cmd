@@ -139,7 +139,7 @@ s = s
 ;-| Default Values |-------------------------------------------------------
 [Defaults]
 ; Default value for the "time" parameter of a Command. Minimum 1.
-command.time = 15
+command.time = 30
 
 ; Default value for the "buffer.time" parameter of a Command. Minimum 1,
 ; maximum 30.

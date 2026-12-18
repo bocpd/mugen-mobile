@@ -32,6 +32,24 @@ end
 
 mm.p = cargar()
 
+-- Dificultad de la máquina (1 = muy fácil, 8 = muy difícil). El motor trae 5 y
+-- Fer la encontró demasiado difícil en el teléfono (2026-12-18). Se baja UNA
+-- sola vez por teléfono; después manda lo que el jugador elija en Opciones.
+local DIFICULTAD_INICIAL = 2
+if tonumber(mm.p.dificultad_puesta) ~= DIFICULTAD_INICIAL then
+	local ok, err = pcall(function()
+		modifyGameOption('Options.Difficulty', DIFICULTAD_INICIAL)
+		saveGameOption(getCommandLineValue('-config'))
+	end)
+	if ok then
+		mm.p.dificultad_puesta = DIFICULTAD_INICIAL
+		pcall(jsonEncode, mm.p, RUTA)
+		print('mm_progreso: dificultad inicial = ' .. DIFICULTAD_INICIAL)
+	else
+		print('mm_progreso: no se pudo bajar la dificultad: ' .. tostring(err))
+	end
+end
+
 local function guardar()
 	local ok, err = pcall(jsonEncode, mm.p, RUTA)
 	if not ok then print('mm_progreso: no se pudo guardar: ' .. tostring(err)) end

@@ -43,6 +43,8 @@ const CODE = { F1: "F1", Enter: "Enter", z: "KeyZ", x: "KeyX", a: "KeyA", ArrowR
 const tecla = async (k, ms = 200) => { const p = { key: k, code: CODE[k], windowsVirtualKeyCode: VK[k] }; await send("Input.dispatchKeyEvent", { type: "keyDown", ...p }, s); await sleep(ms); await send("Input.dispatchKeyEvent", { type: "keyUp", ...p }, s); };
 const CLAVE = "ikemenfs:/ikemen/save/mm_progreso.json";
 const progreso = () => ev(`(()=>{const v=localStorage.getItem(${JSON.stringify(CLAVE)});return v?atob(v):null})()`);
+// El archivo de progreso existe desde el arranque (guarda la dificultad inicial): mirar el contador, no si existe.
+const gano = (p) => { try { return JSON.parse(p).victorias > 0; } catch { return false; } };
 const registro = () => ev("(window.__ikemenBootLog||[]).join('\\n')");
 
 async function arrancar(primeraVez) {
@@ -66,6 +68,9 @@ try {
 	ok((await ev("(window.__catalogoMontado||[]).length")) >= 3, "el catálogo montó todos los paquetes");
 	ok(!/panic|BOOT-ERROR|Invalid Lua/i.test(log), "sin errores de Lua ni del motor");
 
+	const difi = await ev(`(()=>{const v=localStorage.getItem("ikemenfs:/ikemen/save/config.ini");const m=v&&atob(v).match(/^Difficulty\\s*=\\s*(\\d+)/m);return m?+m[1]:null})()`);
+	ok(difi === 2, "primer arranque: la dificultad quedó guardada en 2 (salió " + difi + ")");
+
 	console.log("C) Pelea real en arcade, a 1 asalto; se gana con la tecla de depuración F1 del motor");
 	const CFG = "ikemenfs:/ikemen/save/config.ini";
 	const cambiado = await ev(`(()=>{const v=localStorage.getItem(${JSON.stringify(CFG)});if(!v)return false;
@@ -79,11 +84,11 @@ try {
 		await tecla(["x", "a", "z", "ArrowRight"][i++ % 4], 120); await sleep(180);
 		// F1 es la tecla de depuración del motor que deja en cero la vida del rival: garantiza la victoria.
 		if (i % 10 === 0 && Date.now() - t0 > 20000) await tecla("F1", 250);
-		if (i % 20 === 0) { p = await progreso(); log = await registro(); if (p || /Winner\.mp3|Continue\.mp3/.test(log)) break; }
+		if (i % 20 === 0) { p = await progreso(); log = await registro(); if (gano(p) || /Winner\.mp3|Continue\.mp3/.test(log)) break; }
 	}
 	await sleep(1500); await foto("C-tras-la-pelea");
 	p = await progreso(); log = await registro();
-	const termino = /Winner\.mp3|Continue\.mp3/.test(log) || !!p;
+	const termino = /Winner\.mp3|Continue\.mp3/.test(log) || gano(p);
 	ok(termino, "la pelea terminó (" + Math.round((Date.now() - t0) / 1000) + " s)");
 	if (p) { console.log("     guardado en el navegador: " + p); ok(JSON.parse(p).victorias === 1, "el jugador ganó y el contador quedó en 1"); }
 	else console.log("     el jugador PERDIÓ esta pelea: no hay nada que contar (no es un fallo; el conteo queda sin verificar en esta pasada)");
