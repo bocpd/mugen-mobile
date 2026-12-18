@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visor de la Fábrica de personajes</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font: 15px/1.4 system-ui, sans-serif; background: #1b1d24; color: #e8e8ee; display: flex; height: 100vh; }
+  aside { width: 330px; padding: 14px; overflow-y: auto; background: #23262f; border-right: 1px solid #343845; box-sizing: border-box; }
+  main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-width: 0; }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  h2 { font-size: 14px; margin: 16px 0 6px; color: #9fb3ff; }
+  label { display: block; margin: 6px 0 2px; font-size: 13px; color: #b8bccb; }
+  input[type=file] { width: 100%; font-size: 12px; }
+  button, select { background: #38405a; color: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 14px; }
+  button:hover { background: #4a5478; }
+  select { width: 100%; }
+  canvas { background: #5d6f8a; image-rendering: pixelated; border: 1px solid #000; max-width: 100%; }
+  .fila { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+  .ok { color: #7be08a; } .mal { color: #ff8585; } .tenue { color: #8b90a3; font-size: 12px; }
+  #estado { min-height: 20px; }
+  table { border-collapse: collapse; font-size: 12px; width: 100%; }
+  td, th { border-bottom: 1px solid #343845; padding: 2px 4px; text-align: left; }
+  input[type=number] { width: 54px; background: #12141a; color: #fff; border: 1px solid #444; border-radius: 4px; }
+  .rojo { color: #ff6b6b; } .azul { color: #6bb4ff; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Visor de personajes</h1>
+  <div class="tenue">Funciona abriendo este archivo con doble clic. No sube nada a internet: todo pasa en tu computadora.</div>
+
+  <h2>1. Carga tu personaje</h2>
+  <label>La carpeta del personaje (la de <b>personajes/mi_personaje/chars/mi_personaje</b>)</label>
+  <input type="file" id="carpeta" webkitdirectory>
+  <div class="tenue">Si tu navegador no deja elegir carpetas, usa los dos de abajo.</div>
+  <label>Archivo .sff</label><input type="file" id="fSff" accept=".sff">
+  <label>Archivo .air</label><input type="file" id="fAir" accept=".air">
+  <label>plantilla.json (de fabrica/plantillas/equilibrado) <span class="tenue">para ajustar por ranura</span></label>
+  <input type="file" id="fPlantilla" accept=".json">
+  <label>ajustes.json (opcional, si ya tienes uno)</label>
+  <input type="file" id="fAjustes" accept=".json">
+  <div id="estado" class="tenue"></div>
+
+  <h2>2. Elige la animación</h2>
+  <select id="acciones" size="10"></select>
+
+  <h2>3. Ajusta (solo la ranura elegida)</h2>
+  <div class="tenue" id="ranuraInfo">Carga la plantilla para poder ajustar.</div>
+  <div class="fila">
+    Mover el dibujo: izq/der <input type="number" id="dx" value="0" step="1"> arriba/abajo <input type="number" id="dy" value="0" step="1">
+  </div>
+  <div class="fila">
+    <button id="izq">◀</button><button id="der">▶</button><button id="arr">▲</button><button id="aba">▼</button>
+    <button id="cero">Poner en 0</button>
+  </div>
+  <div class="tenue">Los pies deben quedar sobre la cruz amarilla (el punto de anclaje), y el cuerpo azul debe envolver al muñeco. Positivo = derecha / abajo, en píxeles del juego.</div>
+  <div class="fila"><button id="exportar">Guardar ajustes.json</button></div>
+  <div class="tenue">Pon el archivo guardado dentro de tu carpeta mi_personaje/ y vuelve a correr empaquetar.py.</div>
+  <table id="tabla"></table>
+  <h2>No incluye</h2>
+  <div class="tenue">No hay editor de cajas de golpe: las cajas (rojo = ataque, azul = cuerpo) vienen de la plantilla y aquí solo se miran.</div>
+</aside>
+<main>
+  <canvas id="lienzo" width="720" height="520"></canvas>
+  <div class="fila">
+    <button id="play">⏸ Pausa</button>
+    <label style="margin:0">Cuadro <input type="range" id="cuadro" min="0" max="0" value="0" style="width:220px"></label>
+    <span id="info" class="tenue"></span>
+  </div>
+  <div class="fila">
+    <label style="margin:0"><input type="checkbox" id="vAtaque" checked> <span class="rojo">Cajas de ataque</span></label>
+    <label style="margin:0"><input type="checkbox" id="vCuerpo" checked> <span class="azul">Cajas de cuerpo</span></label>
+    <label style="margin:0">Zoom <select id="zoom" style="width:auto"><option>2</option><option selected>3</option><option>4</option></select></label>
+    <label style="margin:0"><input type="checkbox" id="espejo"> Mirar a la izquierda</label>
+  </div>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const estado = (t, cls) => { $("estado").textContent = t; $("estado").className = cls || "tenue"; };
+let sprites = new Map();   // "g,n" -> {canvas, ex, ey}
+let acciones = new Map();  // num -> {frames:[{g,n,ox,oy,t,c1,c2}]}
+let plantilla = null, ajBase = {}, ajDelta = {};
+let actual = null, idx = 0, tick = 0, jugando = true;
+
+// ------------------------------------------------------------ SFF v1
+function leerSff(buf) {
+  const d = new DataView(buf), u8 = new Uint8Array(buf);
+  const firma = String.fromCharCode(...u8.slice(0, 11));
+  if (firma !== "ElecbyteSpr") throw new Error("Eso no es un .sff");
+  if (u8[15] !== 1) throw new Error("Este visor solo lee SFF v1 (el que hace la Fábrica). Tu .sff es de otra versión.");
+  const n = d.getUint32(20, true); let ofs = d.getUint32(24, true);
+  const res = new Map(); let pal = null;
+  for (let i = 0; i < n; i++) {
+    const sig = d.getUint32(ofs, true), tam = d.getUint32(ofs + 4, true);
+    const ex = d.getInt16(ofs + 8, true), ey = d.getInt16(ofs + 10, true);
+    const g = d.getUint16(ofs + 12, true), num = d.getUint16(ofs + 14, true), misma = u8[ofs + 18];
+    const ini = ofs + 32, fin = sig > ofs ? sig : ini + tam;
+    const w = d.getUint16(ini + 8, true) + 1 - d.getUint16(ini + 4, true);
+    const h = d.getUint16(ini + 10, true) + 1 - d.getUint16(ini + 6, true);
+    const bpl = d.getUint16(ini + 66, true);
+    let datosFin = fin;
+    if (!misma || !pal) { pal = u8.slice(fin - 768, fin); datosFin = fin - 769; }
+    const px = new Uint8Array(bpl * h); let k = ini + 128, j = 0;
+    while (j < px.length && k < datosFin) {
+      let b = u8[k++];
+      if (b >= 0xC0) { const c = b & 0x3F, v = u8[k++]; for (let q = 0; q < c && j < px.length; q++) px[j++] = v; }
+      else px[j++] = b;
+    }
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    const im = cv.getContext("2d").createImageData(w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const c = px[y * bpl + x], o = (y * w + x) * 4;
+      if (c === 0) continue;
+      im.data[o] = pal[c * 3]; im.data[o + 1] = pal[c * 3 + 1]; im.data[o + 2] = pal[c * 3 + 2]; im.data[o + 3] = 255;
+    }
+    cv.getContext("2d").putImageData(im, 0, 0);
+    res.set(g + "," + num, { canvas: cv, ex, ey });
+    ofs = sig;
+  }
+  return res;
+}
+
+// ------------------------------------------------------------ AIR
+function leerAir(texto) {
+  const res = new Map(); let cur = null, def1 = [], def2 = [], pend1 = null, pend2 = null, lista = null;
+  for (let ln of texto.replace(/^\uFEFF/, "").split(/\r?\n/)) {
+    ln = ln.split(";")[0].trim(); if (!ln) continue;
+    let m;
+    if ((m = ln.match(/^\[Begin Action\s+(-?\d+)\]/i))) { cur = { frames: [] }; res.set(+m[1], cur); def1 = []; def2 = []; pend1 = pend2 = null; lista = null; continue; }
+    if (!cur) continue;
+    if ((m = ln.match(/^Clsn([12])(Default)?\s*:\s*(\d+)/i))) {
+      const arr = []; lista = arr;
+      if (m[2]) { if (m[1] === "1") def1 = arr; else def2 = arr; }
+      else { if (m[1] === "1") pend1 = arr; else pend2 = arr; }
+      continue;
+    }
+    if ((m = ln.match(/^Clsn([12])\[\d+\]\s*=\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)/i))) {
+      const arr = m[1] === "1" ? (pend1 && lista === pend1 ? pend1 : lista) : lista;
+      if (lista) lista.push([+m[2], +m[3], +m[4], +m[5]]);
+      continue;
+    }
+    if ((m = ln.match(/^(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)/))) {
+      cur.frames.push({ g: +m[1], n: +m[2], ox: +m[3], oy: +m[4], t: +m[5], c1: pend1 || def1, c2: pend2 || def2 });
+      pend1 = pend2 = null; lista = null;
+    }
+  }
+  return res;
+}
+
+// ------------------------------------------------------------ cargas
+const leerTexto = (f) => f.text();
+async function cargarArchivos(archivos) {
+  let sff = null, air = null;
+  for (const f of archivos) {
+    const nombre = (f.name || "").toLowerCase();
+    if (nombre.endsWith(".sff") && (!sff || nombre.indexOf("intro") < 0 && nombre.indexOf("ending") < 0)) sff = f;
+    if (nombre.endsWith(".air")) air = f;
+  }
+  if (!sff || !air) { estado("Necesito un .sff y un .air.", "mal"); return; }
+  try {
+    sprites = leerSff(await sff.arrayBuffer());
+    acciones = leerAir(await air.text());
+  } catch (e) { estado(e.message, "mal"); return; }
+  const faltan = new Set();
+  for (const a of acciones.values()) for (const f of a.frames) if (f.g >= 0 && !sprites.has(f.g + "," + f.n)) faltan.add(f.g + "," + f.n);
+  estado(`${sprites.size} sprites, ${acciones.size} animaciones. ` + (faltan.size ? `OJO: ${faltan.size} sprites que el .air pide no existen (` + [...faltan].slice(0, 5).join(" ") + ")." : "Todos los sprites del .air existen."), faltan.size ? "mal" : "ok");
+  llenarLista();
+}
+$("carpeta").onchange = (e) => cargarArchivos([...e.target.files]);
+$("fSff").onchange = $("fAir").onchange = () => { const l = [...$("fSff").files, ...$("fAir").files]; if (l.length >= 2) cargarArchivos(l); };
+$("fPlantilla").onchange = async (e) => { try { plantilla = JSON.parse(await e.target.files[0].text()); } catch (x) { estado("plantilla.json no se pudo leer", "mal"); return; } llenarLista(); pintarTabla(); };
+$("fAjustes").onchange = async (e) => { try { ajBase = JSON.parse(await e.target.files[0].text()).ranuras || {}; } catch (x) { estado("ajustes.json no se pudo leer", "mal"); } pintarTabla(); };
+
+function ranuraDe(num) {
+  if (!plantilla) return null;
+  return plantilla.ranuras.find((r) => r.acciones.includes(num)) || null;
+}
+function llenarLista() {
+  const sel = $("acciones"); sel.innerHTML = "";
+  for (const [num] of [...acciones.entries()].sort((a, b) => a[0] - b[0])) {
+    const r = ranuraDe(num);
+    const o = document.createElement("option"); o.value = num;
+    o.textContent = num + (r ? "  ·  " + r.nombre : "");
+    sel.appendChild(o);
+  }
+  if (sel.options.length) { sel.selectedIndex = 0; elegir(+sel.value); }
+}
+$("acciones").onchange = () => elegir(+$("acciones").value);
+function elegir(num) {
+  actual = num; idx = 0; tick = 0;
+  const a = acciones.get(num); $("cuadro").max = Math.max(0, a.frames.length - 1); $("cuadro").value = 0;
+  const r = ranuraDe(num);
+  $("ranuraInfo").textContent = r ? `Ranura: ${r.nombre} (${r.id}). Afecta a todas sus animaciones.` : (plantilla ? "Esta animación no pertenece a ninguna ranura." : "Carga la plantilla para poder ajustar.");
+  const d = ajDelta[r ? r.id : ""] || { dx: 0, dy: 0 };
+  $("dx").value = d.dx; $("dy").value = d.dy;
+}
+function ranuraActual() { const r = ranuraDe(actual); return r ? r.id : null; }
+function cambiarDelta() {
+  const id = ranuraActual(); if (!id) return;
+  ajDelta[id] = { dx: +$("dx").value || 0, dy: +$("dy").value || 0 }; pintarTabla();
+}
+$("dx").oninput = $("dy").oninput = cambiarDelta;
+const paso = (c, v) => { $(c).value = (+$(c).value || 0) + v; cambiarDelta(); };
+$("izq").onclick = () => paso("dx", -1); $("der").onclick = () => paso("dx", 1);
+$("arr").onclick = () => paso("dy", -1); $("aba").onclick = () => paso("dy", 1);
+$("cero").onclick = () => { $("dx").value = 0; $("dy").value = 0; cambiarDelta(); };
+function total(id) { const b = ajBase[id] || { dx: 0, dy: 0 }, d = ajDelta[id] || { dx: 0, dy: 0 }; return { dx: (b.dx || 0) + d.dx, dy: (b.dy || 0) + d.dy }; }
+function pintarTabla() {
+  const t = $("tabla"); t.innerHTML = "<tr><th>Ranura</th><th>dx</th><th>dy</th></tr>";
+  const ids = new Set([...Object.keys(ajBase), ...Object.keys(ajDelta)]);
+  for (const id of ids) { const v = total(id); if (v.dx || v.dy) t.innerHTML += `<tr><td>${id}</td><td>${v.dx}</td><td>${v.dy}</td></tr>`; }
+}
+$("exportar").onclick = () => {
+  const out = { ranuras: {} };
+  for (const id of new Set([...Object.keys(ajBase), ...Object.keys(ajDelta)])) { const v = total(id); if (v.dx || v.dy) out.ranuras[id] = v; }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }));
+  a.download = "ajustes.json"; a.click();
+};
+
+// ------------------------------------------------------------ dibujo
+const cv = $("lienzo"), cx = cv.getContext("2d");
+function dibujar() {
+  const z = +$("zoom").value, W = cv.width, H = cv.height, ax = Math.round(W / 2), ay = Math.round(H * 0.8);
+  cx.clearRect(0, 0, W, H);
+  cx.imageSmoothingEnabled = false;
+  cx.fillStyle = "#74829c"; cx.fillRect(0, ay, W, H - ay);
+  if (actual !== null && acciones.has(actual)) {
+    const a = acciones.get(actual), f = a.frames[Math.min(idx, a.frames.length - 1)];
+    const esp = $("espejo").checked ? -1 : 1;
+    const id = ranuraActual(), aj = id ? total(id) : { dx: 0, dy: 0 };
+    const sp = f.g >= 0 ? sprites.get(f.g + "," + f.n) : null;
+    cx.save(); cx.translate(ax, ay); cx.scale(esp * z, z);
+    if (sp) {
+      cx.drawImage(sp.canvas, -sp.ex + f.ox + aj.dx, -sp.ey + f.oy + aj.dy);
+    }
+    cx.lineWidth = 1 / z;
+    const caja = (b, col) => { cx.strokeStyle = col; cx.fillStyle = col.replace("1)", "0.18)"); const x = Math.min(b[0], b[2]), y = Math.min(b[1], b[3]), w = Math.abs(b[2] - b[0]), h = Math.abs(b[3] - b[1]); cx.fillRect(x, y, w, h); cx.strokeRect(x, y, w, h); };
+    if ($("vCuerpo").checked) for (const b of f.c2) caja(b, "rgba(80,160,255,1)");
+    if ($("vAtaque").checked) for (const b of f.c1) caja(b, "rgba(255,70,70,1)");
+    cx.restore();
+    // punto de anclaje
+    cx.strokeStyle = "#ffe14d"; cx.lineWidth = 2;
+    cx.beginPath(); cx.moveTo(ax - 12, ay); cx.lineTo(ax + 12, ay); cx.moveTo(ax, ay - 12); cx.lineTo(ax, ay + 12); cx.stroke();
+    $("info").textContent = `Animación ${actual} · cuadro ${idx + 1}/${a.frames.length} · sprite ${f.g},${f.n}` + (sp ? "" : " (SIN DIBUJO)");
+  }
+}
+function paso60() {
+  if (actual !== null && acciones.has(actual) && jugando) {
+    const a = acciones.get(actual), f = a.frames[idx];
+    tick++;
+    if (f && f.t > 0 && tick >= f.t) { tick = 0; idx = (idx + 1) % a.frames.length; $("cuadro").value = idx; }
+  }
+  dibujar();
+}
+setInterval(paso60, 1000 / 60);
+$("play").onclick = () => { jugando = !jugando; $("play").textContent = jugando ? "⏸ Pausa" : "▶ Seguir"; };
+$("cuadro").oninput = () => { idx = +$("cuadro").value; tick = 0; jugando = false; $("play").textContent = "▶ Seguir"; };
+</script>
+</body>
+</html>

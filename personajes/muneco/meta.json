@@ -1,0 +1,9 @@
+{
+  "id": "muneco",
+  "nombre": "Muneco",
+  "version": 1,
+  "desbloqueable": false,
+  "condicion": null,
+  "escenario": null,
+  "orden": 200
+}
