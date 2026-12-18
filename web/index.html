@@ -39,6 +39,13 @@
 		width: min(100vw, calc(100vh * 16 / 9));
 		height: min(100vh, calc(100vw * 9 / 16));
 	}
+	/* En Safari de iPhone, 100vh mide como si no hubiera barras y la imagen se cortaba. */
+	@supports (height: 100dvh) {
+		#ikemen-canvas {
+			width: min(100dvw, calc(100dvh * 16 / 9));
+			height: min(100dvh, calc(100dvw * 9 / 16));
+		}
+	}
 	#overlay {
 		position: fixed;
 		inset: 0;

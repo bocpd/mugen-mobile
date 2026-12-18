@@ -184,6 +184,10 @@ def construir(con_privados):
     for carpeta, privado in fuentes:
         meta = json.load(open(os.path.join(carpeta, "meta.json"), encoding="utf-8"))
         meta.setdefault("id", os.path.basename(carpeta))
+        if not re.fullmatch(r"[a-z0-9_]+", str(meta["id"])):
+            fallos.append((str(meta["id"]), ["id inválido: solo minúsculas, números y guion bajo"])); continue
+        if meta.get("escenario") and not re.fullmatch(r"stages/[\w.\-/]+\.def", meta["escenario"]):
+            fallos.append((meta["id"], ["escenario inválido: debe ser como stages/nombre.def"])); continue
         errores = validar(carpeta, meta)
         if errores:
             fallos.append((meta["id"], errores)); continue

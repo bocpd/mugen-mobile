@@ -91,6 +91,8 @@ try {
 	t0 = Date.now(); let arrancado = false;
 	while (Date.now() - t0 < 90000 && !(arrancado = await ev("(window.__ikemenBootLog||[]).some(l=>/Check D/.test(l))"))) await sleep(500);
 	ok(arrancado, "el motor arranca después del toque");
+	ok((await ev("window.__mmAudioCtx ? window.__mmAudioCtx.state : 'no existe'")) === "running", "el audio creado en el toque está activo");
+	ok(!/could not create AudioContext|audio disabled/.test(await ev("(window.__ikemenBootLog||[]).join('\\n')")), "el motor aceptó ese audio");
 	await ev("window.__ikemenTouch.listo");
 	ok(await ev("window.__ikemenTouch.isVisible()"), "los controles se ven en pantalla táctil");
 
@@ -152,6 +154,15 @@ try {
 	await toque("touchStart", [[px, py - R, 1]]);
 	await toque("touchMove", [[px, py - pw * 1.2, 1]]);
 	ok((await ev("window.__ikemenTouch.state().join(',')")) === "ArrowUp", "sigue marcando arriba fuera del círculo");
+	await toque("touchEnd", []);
+
+	console.log("5b. La palanca sigue viva después de una interrupción con el pulgar encima");
+	await toque("touchStart", [[px + R, py, 1]]);
+	await ev("window.dispatchEvent(new Event('blur'))");   // p. ej. baja el centro de notificaciones
+	ok((await ev("window.__ikemenTouch.state().length")) === 0, "la interrupción suelta todas las teclas");
+	await toque("touchEnd", []);
+	await toque("touchStart", [[px - R, py, 1]]);
+	ok((await ev("window.__ikemenTouch.state().join(',')")) === "ArrowLeft", "un toque nuevo vuelve a mover la palanca");
 	await toque("touchEnd", []);
 
 	console.log("6. Aviso de girar en vertical");

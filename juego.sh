@@ -30,6 +30,7 @@ case "${1:-}" in
 		python herramientas/personajes.py construir --con-privados
 		ip="$(powershell -NoProfile -Command "(Get-NetIPAddress -AddressFamily IPv4 | Where-Object { \$_.PrefixOrigin -eq 'Dhcp' } | Select-Object -First 1).IPAddress" 2>/dev/null | tr -d '\r')"
 		echo "En el teléfono (misma wifi que esta computadora) abre:  http://${ip:-IP-DE-ESTA-PC}:8080"
+		echo "Si Windows pregunta por el firewall, elige «Permitir» en redes privadas; si no, el teléfono no podrá entrar."
 		echo "Ctrl+C para parar. Al terminar corre 'bash juego.sh contenido' para quitar los privados del catálogo."
 		HOST=0.0.0.0 node web/dev-server.mjs 8080 ;;
 	publicar)

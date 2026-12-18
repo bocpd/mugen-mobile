@@ -87,11 +87,9 @@
 		try { navigator.vibrate(v.milisegundos || 10); } catch { /* bloqueado */ }
 	}
 
-	let audioDespierto = false;
+	// Se reintenta en cada toque: es barato y el primero puede no bastar.
 	function despertarAudio() {
-		if (audioDespierto) return;
 		if (typeof window.__ikemenResumeAudio === "function") {
-			audioDespierto = true;
 			try { window.__ikemenResumeAudio(); } catch { /* aún no arranca */ }
 		}
 	}
@@ -374,6 +372,9 @@ html.itc-touch-active #stage, html.itc-touch-active #ikemen-canvas {
 	}
 
 	function panico() {
+		// Terminar cada toque como si se hubiera levantado el dedo: si solo se
+		// borrara el registro, la palanca se quedaría «agarrada» para siempre.
+		for (const h of [...toques.values()]) { try { h.end(); } catch { /* nada */ } }
 		toques.clear();
 		soltarTodo();
 		if (!raiz) return;

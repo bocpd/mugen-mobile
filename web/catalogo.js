@@ -77,7 +77,9 @@
 		const ruta = "/ikemen/data/select.def";
 		const crudo = globalThis.__fsLeer(ruta);
 		if (!crudo) throw new Error("no encuentro data/select.def");
-		const texto = new TextDecoder("latin1").decode(crudo);
+		// Byte a byte (TextDecoder("latin1") es en realidad windows-1252 y altera bytes).
+		let texto = "";
+		for (let c = 0; c < crudo.length; c++) texto += String.fromCharCode(crudo[c]);
 		const lineas = texto.split(/\r?\n/);
 		let i = lineas.findIndex((l) => /^\s*\[Characters\]/i.test(l));
 		if (i < 0) throw new Error("select.def sin sección [Characters]");
@@ -118,6 +120,10 @@
 		for (const p of lista) {
 			setStatus("Cargando personajes… " + p.nombre);
 			try {
+				// Estos valores acaban en select.def: solo rutas simples, nada que pueda colar código.
+				if (![p.id, p.def, p.archivo, p.escenario].filter(Boolean).every((v) => /^\w[\w.\/-]*$/.test(v) && !v.includes(".."))) {
+					throw new Error("valor inválido en el catálogo");
+				}
 				const { bytes, deCache: c } = await bajarConCache(p, (n) => {
 					hecho += n; setProgress(Math.min(1, hecho / total));
 					setStatus("Cargando personajes… " + p.nombre + " · " + fmtMB(hecho) + " / " + fmtMB(total));

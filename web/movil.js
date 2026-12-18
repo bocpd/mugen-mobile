@@ -59,6 +59,35 @@
 			: "Para que se abra como una app: menú del navegador → «Agregar a pantalla principal».";
 	}
 
+	// Audio en iPhone: el AudioContext solo suena si se crea (o se reanuda)
+	// DENTRO de un toque del usuario, y el motor todavía no existe cuando se
+	// toca «empezar». Así que el contexto se crea aquí, en el toque, y se le
+	// entrega al motor: cuando Go haga `new AudioContext(...)` recibe este mismo.
+	function prepararAudio() {
+		// Que suene aunque el iPhone tenga puesto el interruptor de silencio (Safari 17+).
+		try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* no disponible */ }
+		const AC = window.AudioContext || window.webkitAudioContext;
+		if (!AC || window.__mmAudioCtx) return;
+		try {
+			const ctx = new AC();
+			const s = ctx.createBufferSource();
+			s.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+			s.connect(ctx.destination); s.start(0);
+			if (ctx.resume) ctx.resume().catch(() => {});
+			window.__mmAudioCtx = ctx;
+			const Unico = function () { return ctx; }; // un constructor que devuelve un objeto entrega ese objeto
+			window.AudioContext = Unico; window.webkitAudioContext = Unico;
+		} catch (e) { console.warn("movil: no se pudo preparar el audio", e); }
+	}
+	// iOS deja el audio suspendido o «interrumpido» tras una llamada o al
+	// volver de otra app: reintentar al levantar cualquier dedo.
+	const reanudar = () => {
+		const c = window.__mmAudioCtx;
+		if (c && c.state !== "running" && c.resume) c.resume().catch(() => {});
+	};
+	window.addEventListener("touchend", reanudar, { passive: true, capture: true });
+	document.addEventListener("visibilitychange", () => { if (!document.hidden) reanudar(); });
+
 	// Resuelve cuando el usuario toca. En escritorio resuelve de inmediato.
 	window.__esperarToque = () => new Promise((resolver) => {
 		if (!tactil) { resolver(); return; }
@@ -68,9 +97,7 @@
 			toque.removeEventListener("touchend", listo);
 			toque.removeEventListener("click", listo);
 			toque.classList.remove("mm-visible");
-			if (typeof window.__ikemenResumeAudio === "function") {
-				try { window.__ikemenResumeAudio(); } catch { /* el motor aún no arranca */ }
-			}
+			prepararAudio();
 			resolver();
 		};
 		toque.addEventListener("touchend", listo, { passive: false });
