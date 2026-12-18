@@ -1,5 +1,9 @@
 # content/ — playable content bundle for the browser port
 
+> **MUGEN MOBILE (2026-12-18):** esta copia se redujo a un solo personaje (`kfm720`) y un
+> escenario (`stage0-720`). Se quitaron `kfm`, `kfm_zss`, `suavedude`, `takezo`, `genpaku`,
+> `Training` y el escenario `takezo`. Lo que sigue describe la demo original del fork.
+
 These files sit on top of the vendored engine content (`engine/data`,
 `engine/external`, `engine/font`) when `build/wasm.sh` packages
 `web/content.zip`. On path conflicts, files in `content/` win.

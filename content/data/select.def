@@ -206,12 +206,6 @@
  ;Insert your characters below.
 
 kfm720, stages/stage0-720.def
-kfm, stages/stage0-720.def
-kfm_zss, stages/stage0-720.def
-suavedude, stages/stage0-720.def
-takezo, stages/takezo.def
-genpaku, stages/stage0-720.def
-Training, stages/stage0-720.def, exclude=1
 randomselect
 
 ;-------------------------------------------------------------------------------
@@ -284,7 +278,6 @@ randomselect
  ;Insert your stages below.
 
 stages/stage0-720.def
-stages/takezo.def
 
 ;-------------------------------------------------------------------------------
 [Options]
