@@ -1,0 +1,613 @@
+{
+ "id": "equilibrado",
+ "nombre": "Equilibrado (basado en Kung Fu Man)",
+ "altura_referencia": 104,
+ "lienzo": [
+  256,
+  192
+ ],
+ "ancla": [
+  128,
+  176
+ ],
+ "archivos": {
+  "air": "logica.air",
+  "cmd": "logica.cmd",
+  "cns": "logica.cns",
+  "snd": "logica.snd",
+  "movelist": "movelist.dat"
+ },
+ "retratos": {
+  "pequeno": [
+   9000,
+   0,
+   25,
+   25
+  ],
+  "grande": [
+   9000,
+   1,
+   120,
+   140
+  ]
+ },
+ "anular_acciones_sin_dibujo": [
+  191,
+  192
+ ],
+ "licencia": "La lógica (.air, .cmd, .cns, .snd) viene de Kung Fu Man de Elecbyte, bajo licencia Creative Commons Atribución-NoComercial. Los personajes hechos con esta plantilla heredan el límite: no sirven para uso comercial mientras no cambies esos archivos.",
+ "ranuras": [
+  {
+   "id": "reposo",
+   "nombre": "Reposo (parado, respirando)",
+   "obligatoria": true,
+   "cuadros": 6,
+   "grupos": [
+    0
+   ],
+   "acciones": [
+    0,
+    190
+   ],
+   "descripcion": "Personaje de pie, en guardia, respirando suave. El cuerpo sube y baja muy poquito. El último cuadro vuelve a parecerse al primero."
+  },
+  {
+   "id": "girar",
+   "nombre": "Girar (darse la vuelta)",
+   "obligatoria": false,
+   "cuadros": 1,
+   "grupos": [
+    5,
+    6
+   ],
+   "acciones": [
+    5,
+    6
+   ],
+   "descripcion": "Un solo cuadro: el personaje a medio girar, de frente a la cámara.",
+   "respaldo": "reposo"
+  },
+  {
+   "id": "caminar_adelante",
+   "nombre": "Caminar hacia adelante",
+   "obligatoria": true,
+   "cuadros": 8,
+   "grupos": [
+    20
+   ],
+   "acciones": [
+    20
+   ],
+   "descripcion": "Camina hacia la derecha, un ciclo completo de pasos que se puede repetir sin salto. Sin moverse de lugar en el cuadro."
+  },
+  {
+   "id": "caminar_atras",
+   "nombre": "Caminar hacia atrás",
+   "obligatoria": true,
+   "cuadros": 8,
+   "grupos": [
+    21
+   ],
+   "acciones": [
+    21
+   ],
+   "descripcion": "Camina hacia atrás (cuerpo mirando a la derecha pero retrocediendo), un ciclo completo de pasos."
+  },
+  {
+   "id": "agacharse",
+   "nombre": "Agacharse",
+   "obligatoria": true,
+   "cuadros": 3,
+   "grupos": [
+    11
+   ],
+   "acciones": [
+    10,
+    11,
+    12,
+    40,
+    47,
+    1056,
+    5120
+   ],
+   "descripcion": "3 cuadros: 1) empezando a doblar las rodillas, 2) casi agachado, 3) completamente agachado (esta pose se mantiene mientras se aguanta abajo)."
+  },
+  {
+   "id": "salto",
+   "nombre": "Salto",
+   "obligatoria": true,
+   "cuadros": 6,
+   "grupos": [
+    41,
+    42,
+    43
+   ],
+   "acciones": [
+    41,
+    42,
+    43,
+    105,
+    1055,
+    1340,
+    1350,
+    5200,
+    5210
+   ],
+   "descripcion": "6 cuadros de un salto: 1) agachado tomando impulso, 2) despegando, 3) subiendo con el cuerpo estirado, 4) en lo más alto, 5) cayendo, 6) a punto de aterrizar con las rodillas dobladas."
+  },
+  {
+   "id": "correr",
+   "nombre": "Correr",
+   "obligatoria": false,
+   "cuadros": 6,
+   "grupos": [
+    100
+   ],
+   "acciones": [
+    100
+   ],
+   "descripcion": "Corre hacia la derecha, ciclo completo de 6 cuadros.",
+   "respaldo": "caminar_adelante"
+  },
+  {
+   "id": "puno_debil",
+   "nombre": "Puño débil (de pie)",
+   "obligatoria": true,
+   "cuadros": 3,
+   "grupos": [
+    200
+   ],
+   "acciones": [
+    200
+   ],
+   "descripcion": "3 cuadros: 1) preparando el puño, 2) puño estirado al máximo (este es el cuadro que pega), 3) recogiendo el brazo."
+  },
+  {
+   "id": "puno_fuerte",
+   "nombre": "Puño fuerte (de pie)",
+   "obligatoria": true,
+   "cuadros": 6,
+   "grupos": [
+    210
+   ],
+   "acciones": [
+    210
+   ],
+   "descripcion": "6 cuadros de un puñetazo grande: cargando, giro del cuerpo, puño estirado al máximo (el que pega), sostiene, recoge, vuelve a guardia."
+  },
+  {
+   "id": "patada_debil",
+   "nombre": "Patada débil (de pie)",
+   "obligatoria": true,
+   "cuadros": 3,
+   "grupos": [
+    230
+   ],
+   "acciones": [
+    230
+   ],
+   "descripcion": "3 cuadros: 1) levantando la rodilla, 2) pierna estirada al máximo (la que pega), 3) recogiendo la pierna."
+  },
+  {
+   "id": "patada_fuerte",
+   "nombre": "Patada fuerte (de pie)",
+   "obligatoria": true,
+   "cuadros": 6,
+   "grupos": [
+    240
+   ],
+   "acciones": [
+    240
+   ],
+   "descripcion": "6 cuadros de una patada grande: cargando, rodilla arriba, pierna estirada al máximo (la que pega), sostiene, recoge, vuelve a guardia."
+  },
+  {
+   "id": "agachado_puno_debil",
+   "nombre": "Puño débil (agachado)",
+   "obligatoria": false,
+   "cuadros": 2,
+   "grupos": [
+    400
+   ],
+   "acciones": [
+    400
+   ],
+   "descripcion": "2 cuadros, agachado: 1) puño estirado, 2) recogiendo.",
+   "respaldo": "puno_debil"
+  },
+  {
+   "id": "agachado_puno_fuerte",
+   "nombre": "Puño fuerte (agachado)",
+   "obligatoria": false,
+   "cuadros": 5,
+   "grupos": [
+    410
+   ],
+   "acciones": [
+    410
+   ],
+   "descripcion": "5 cuadros, agachado: golpe de puño más grande (cargar, estirar, sostener, recoger).",
+   "respaldo": "puno_fuerte"
+  },
+  {
+   "id": "agachado_patada_debil",
+   "nombre": "Patada débil (agachado)",
+   "obligatoria": false,
+   "cuadros": 4,
+   "grupos": [
+    430
+   ],
+   "acciones": [
+    430
+   ],
+   "descripcion": "4 cuadros, agachado: patada baja rápida a ras de piso.",
+   "respaldo": "patada_debil"
+  },
+  {
+   "id": "agachado_patada_fuerte",
+   "nombre": "Patada fuerte (agachado)",
+   "obligatoria": false,
+   "cuadros": 7,
+   "grupos": [
+    440
+   ],
+   "acciones": [
+    440
+   ],
+   "descripcion": "7 cuadros, agachado: patada baja grande, barriendo el piso.",
+   "respaldo": "patada_fuerte"
+  },
+  {
+   "id": "aire_puno_debil",
+   "nombre": "Puño débil (en el aire)",
+   "obligatoria": false,
+   "cuadros": 2,
+   "grupos": [
+    600
+   ],
+   "acciones": [
+    600
+   ],
+   "descripcion": "2 cuadros en pleno salto: puño estirado y recogiendo.",
+   "respaldo": "puno_debil"
+  },
+  {
+   "id": "aire_puno_fuerte",
+   "nombre": "Puño fuerte (en el aire)",
+   "obligatoria": false,
+   "cuadros": 4,
+   "grupos": [
+    610
+   ],
+   "acciones": [
+    610
+   ],
+   "descripcion": "4 cuadros en pleno salto: puño grande hacia adelante y abajo.",
+   "respaldo": "puno_fuerte"
+  },
+  {
+   "id": "aire_patada_debil",
+   "nombre": "Patada débil (en el aire)",
+   "obligatoria": false,
+   "cuadros": 3,
+   "grupos": [
+    630
+   ],
+   "acciones": [
+    630
+   ],
+   "descripcion": "3 cuadros en pleno salto: patada corta hacia adelante.",
+   "respaldo": "patada_debil"
+  },
+  {
+   "id": "aire_patada_fuerte",
+   "nombre": "Patada fuerte (en el aire)",
+   "obligatoria": false,
+   "cuadros": 3,
+   "grupos": [
+    640
+   ],
+   "acciones": [
+    630,
+    640
+   ],
+   "descripcion": "3 cuadros en pleno salto: patada larga hacia adelante y abajo.",
+   "respaldo": "patada_fuerte"
+  },
+  {
+   "id": "agarre",
+   "nombre": "Agarre (lanzar al rival)",
+   "obligatoria": false,
+   "cuadros": 8,
+   "grupos": [
+    800
+   ],
+   "acciones": [
+    800,
+    810
+   ],
+   "descripcion": "8 cuadros: estira los brazos para agarrar, levanta algo imaginario, lo lanza hacia adelante, recupera la postura.",
+   "respaldo": "puno_fuerte"
+  },
+  {
+   "id": "especial_palma",
+   "nombre": "Especial 1: palma hacia adelante",
+   "obligatoria": false,
+   "cuadros": 8,
+   "grupos": [
+    1000
+   ],
+   "acciones": [
+    1000,
+    1010,
+    1020,
+    3000
+   ],
+   "descripcion": "8 cuadros: se agacha un poco, y empuja con una palma abierta hacia adelante a la altura del pecho; recoge.",
+   "respaldo": "puno_fuerte"
+  },
+  {
+   "id": "especial_rodilla",
+   "nombre": "Especial 2: salto con rodilla",
+   "obligatoria": false,
+   "cuadros": 8,
+   "grupos": [
+    1050,
+    1052,
+    1055
+   ],
+   "acciones": [
+    1050,
+    1051,
+    1052,
+    1055,
+    1060,
+    1061,
+    1070,
+    1071
+   ],
+   "descripcion": "8 cuadros: se lanza hacia adelante con la rodilla arriba (parte 1: carrera corta y despegue; parte 2: en el aire con la rodilla por delante; parte 3: aterriza).",
+   "respaldo": "patada_fuerte"
+  },
+  {
+   "id": "especial_ascendente",
+   "nombre": "Especial 3: golpe ascendente",
+   "obligatoria": false,
+   "cuadros": 10,
+   "grupos": [
+    1100
+   ],
+   "acciones": [
+    1100,
+    1110,
+    1120,
+    3050,
+    3051
+   ],
+   "descripcion": "10 cuadros: se agacha y salta golpeando hacia arriba con el puño (tipo 'dragón'), sube estirado y cae.",
+   "respaldo": "puno_fuerte"
+  },
+  {
+   "id": "especial_golpe",
+   "nombre": "Especial 4: golpe fuerte de empuje",
+   "obligatoria": false,
+   "cuadros": 7,
+   "grupos": [
+    1210
+   ],
+   "acciones": [
+    1200,
+    1210,
+    1220
+   ],
+   "descripcion": "7 cuadros: avanza y da un golpe de empuje con las dos manos o el hombro.",
+   "respaldo": "puno_fuerte"
+  },
+  {
+   "id": "especial_zankou",
+   "nombre": "Especial 5: patada deslizante",
+   "obligatoria": false,
+   "cuadros": 8,
+   "grupos": [
+    1400
+   ],
+   "acciones": [
+    1400,
+    1410,
+    1420
+   ],
+   "descripcion": "8 cuadros: se desliza o avanza rápido con una patada baja larga.",
+   "respaldo": "patada_fuerte"
+  },
+  {
+   "id": "bloqueo_pie",
+   "nombre": "Bloqueo (de pie)",
+   "obligatoria": false,
+   "cuadros": 3,
+   "grupos": [
+    120,
+    1300
+   ],
+   "acciones": [
+    120,
+    130,
+    140,
+    150,
+    1300,
+    1310
+   ],
+   "descripcion": "3 cuadros: se cubre la cara con los antebrazos, de pie. Primero se cubre, luego aguanta el golpe (se echa un poco hacia atrás).",
+   "respaldo": "reposo"
+  },
+  {
+   "id": "bloqueo_agachado",
+   "nombre": "Bloqueo (agachado)",
+   "obligatoria": false,
+   "cuadros": 3,
+   "grupos": [
+    121,
+    1320
+   ],
+   "acciones": [
+    121,
+    131,
+    141,
+    151,
+    1320,
+    1330
+   ],
+   "descripcion": "3 cuadros: agachado y cubriéndose.",
+   "respaldo": "agacharse"
+  },
+  {
+   "id": "bloqueo_aire",
+   "nombre": "Bloqueo (en el aire)",
+   "obligatoria": false,
+   "cuadros": 2,
+   "grupos": [
+    122,
+    1340
+   ],
+   "acciones": [
+    122,
+    132,
+    142,
+    152
+   ],
+   "descripcion": "2 cuadros: en el aire, encogido y cubriéndose.",
+   "respaldo": "salto"
+  },
+  {
+   "id": "dano_alto",
+   "nombre": "Recibir golpe (arriba)",
+   "obligatoria": true,
+   "cuadros": 4,
+   "grupos": [
+    5000,
+    5020
+   ],
+   "acciones": [
+    5000,
+    5001,
+    5002,
+    5005,
+    5006,
+    5007,
+    5020,
+    5021,
+    5022,
+    5025,
+    5026,
+    5027
+   ],
+   "descripcion": "4 cuadros: 1) cabeza echada hacia atrás por un golpe, 2) más atrás, 3) recuperando, 4) casi vuelve a postura. De pie, golpe a la cara/pecho."
+  },
+  {
+   "id": "dano_bajo",
+   "nombre": "Recibir golpe (abajo)",
+   "obligatoria": true,
+   "cuadros": 3,
+   "grupos": [
+    5010,
+    5011
+   ],
+   "acciones": [
+    5010,
+    5011,
+    5012,
+    5015,
+    5016,
+    5017
+   ],
+   "descripcion": "3 cuadros: doblado hacia adelante por un golpe en el estómago, sosteniendo y recuperando."
+  },
+  {
+   "id": "dano_aire",
+   "nombre": "Recibir golpe (en el aire)",
+   "obligatoria": true,
+   "cuadros": 4,
+   "grupos": [
+    5030,
+    5031,
+    5060,
+    5061,
+    5071
+   ],
+   "acciones": [
+    5030,
+    5035,
+    5050,
+    5051,
+    5061,
+    5070,
+    5090,
+    5160,
+    820,
+    1025,
+    1027
+   ],
+   "descripcion": "4 cuadros: lanzado por el aire hacia atrás: 1) golpeado, 2) cuerpo hacia atrás subiendo, 3) cuerpo horizontal, 4) cayendo con los pies arriba."
+  },
+  {
+   "id": "caida",
+   "nombre": "Caída al suelo y levantarse",
+   "obligatoria": true,
+   "cuadros": 5,
+   "grupos": [
+    5040
+   ],
+   "acciones": [
+    5080,
+    5100,
+    5101,
+    5110,
+    5150,
+    5170
+   ],
+   "descripcion": "5 cuadros: 1) cuerpo chocando contra el piso de espaldas, 2) rebote, 3) tumbado boca arriba (cuadro que se mantiene), 4) empezando a incorporarse, 5) tumbado boca abajo / otra pose en el piso."
+  },
+  {
+   "id": "mareado",
+   "nombre": "Mareado",
+   "obligatoria": false,
+   "cuadros": 4,
+   "grupos": [
+    5300
+   ],
+   "acciones": [
+    5300
+   ],
+   "descripcion": "4 cuadros: de pie tambaleándose, con la cabeza caída, a un lado y al otro.",
+   "respaldo": "dano_alto"
+  },
+  {
+   "id": "victoria",
+   "nombre": "Victoria",
+   "obligatoria": false,
+   "cuadros": 7,
+   "grupos": [
+    181
+   ],
+   "acciones": [
+    181,
+    195
+   ],
+   "descripcion": "7 cuadros de una pose de victoria (por ejemplo, reverencia o puño al aire). El último se mantiene.",
+   "respaldo": "reposo"
+  },
+  {
+   "id": "derrota",
+   "nombre": "Derrota (se acaba el tiempo)",
+   "obligatoria": false,
+   "cuadros": 4,
+   "grupos": [
+    170
+   ],
+   "acciones": [
+    170
+   ],
+   "descripcion": "4 cuadros: cae de rodillas o se encorva derrotado; el último se mantiene. Si no lo das, se usan los de 'recibir golpe'.",
+   "reescribe_accion": 170
+  }
+ ]
+}
