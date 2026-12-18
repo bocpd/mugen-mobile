@@ -2,8 +2,11 @@
   "id": "suavedude",
   "nombre": "Suave Dude",
   "version": 1,
-  "desbloqueable": false,
-  "condicion": null,
+  "desbloqueable": true,
+  "condicion": {
+    "tipo": "victorias",
+    "cantidad": 3
+  },
   "escenario": null,
   "orden": 30
 }

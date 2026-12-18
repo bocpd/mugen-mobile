@@ -15,3 +15,4 @@ web/catalogo.json
 # Personajes de terceros para pruebas privadas: NUNCA a un repo público
 personajes-privados/
 web/test/controles/shots/
+web/test/desbloqueo/shots/

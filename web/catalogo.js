@@ -51,9 +51,25 @@
 		return { bytes, deCache: false };
 	}
 
+	// meta.json "condicion" -> llamada a mm_ok() de external/mods/mm_progreso.lua.
+	// Solo se aceptan identificadores y números: nada del catálogo llega a Lua como código.
+	function condicionLua(c) {
+		const tipo = String(c.tipo || "");
+		if (!/^(victorias|victorias_con|arcade|arcade_con)$/.test(tipo)) throw new Error("condición desconocida: " + tipo);
+		const args = ["'" + tipo + "'"];
+		if (c.personaje !== undefined) {
+			if (!/^[a-z0-9_]+$/i.test(c.personaje)) throw new Error("personaje inválido en condición");
+			args.push("'" + String(c.personaje).toLowerCase() + "'");
+		}
+		if (c.cantidad !== undefined) args.push(String(Math.max(1, Math.floor(Number(c.cantidad)) || 1)));
+		return "mm_ok(" + args.join(", ") + ")";
+	}
+
 	function lineaSelect(p) {
 		let l = p.id + "/" + p.def + ", " + (p.escenario || "stages/stage0-720.def");
 		for (const extra of p.selectExtra || []) l += ", " + extra;
+		// Desbloqueable: oculto hasta cumplir la condición. 'unlock' debe ir al final.
+		if (p.desbloqueable && p.condicion) l += ", hidden=2, unlock = " + condicionLua(p.condicion);
 		return l;
 	}
 
