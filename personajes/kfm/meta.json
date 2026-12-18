@@ -1,0 +1,9 @@
+{
+  "id": "kfm",
+  "nombre": "Kung Fu Man clásico",
+  "version": 1,
+  "desbloqueable": false,
+  "condicion": null,
+  "escenario": null,
+  "orden": 10
+}

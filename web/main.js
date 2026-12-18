@@ -73,6 +73,9 @@ window.__ikemenBootLog = [];
 
 		// User-supplied game overlay (loader.js): mounts a zip stored in
 		// IndexedDB over /ikemen. Catches its own errors; never blocks boot.
+		// MUGEN MOBILE: personajes del catálogo (un zip por personaje, con caché).
+		if (window.__cargarCatalogo) await window.__cargarCatalogo(setStatus, setProgress);
+
 		if (window.__ikemenLoader) {
 			await window.__ikemenLoader.applyStoredOverlay(setStatus, setProgress);
 		}

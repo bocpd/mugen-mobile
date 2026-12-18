@@ -8,3 +8,10 @@ web/test/boot/lastlog.txt
 web/test/loader/shots/
 web/test/loader/fixture/
 web/__pycache__/
+
+# MUGEN MOBILE: generados por herramientas/personajes.py
+web/personajes/
+web/catalogo.json
+# Personajes de terceros para pruebas privadas: NUNCA a un repo público
+personajes-privados/
+web/test/controles/shots/

@@ -33,6 +33,9 @@ jobs:
       - name: Build wasm + content bundle
         run: bash build/wasm.sh
 
+      - name: Paquetes de personaje y catálogo
+        run: python3 herramientas/personajes.py construir
+
       # Test harnesses (screenshots, test wasm binaries) don't belong on the
       # deployed site.
       - name: Prune test harnesses from site

@@ -903,6 +903,10 @@
 	globalThis.fs = fsShim;
 	globalThis.process = processShim;
 	globalThis.path = pathShim;
+	// MUGEN MOBILE: lectura/escritura directa para la capa web (catalogo.js
+	// reescribe data/select.def antes de arrancar el motor).
+	globalThis.__fsLeer = (p) => { const n = lookup(absPath(p)).node; return n && n.type === "file" && n.buf !== null ? fileData(n).slice() : null; };
+	globalThis.__fsEscribir = (p, bytes) => writeFileAt(absPath(p), bytes, false);
 	globalThis.mountZip = mountZip;
 	globalThis.mountZipBuffer = mountZipBuffer;
 	globalThis.mountZipIndex = mountZipIndex;
