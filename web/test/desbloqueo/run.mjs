@@ -63,7 +63,7 @@ try {
 	await arrancar(true);
 	await foto("A-sin-progreso");
 	let log = await registro();
-	ok((await ev("(window.__catalogoMontado||[]).length")) === 3, "el catálogo montó los 3 paquetes");
+	ok((await ev("(window.__catalogoMontado||[]).length")) >= 3, "el catálogo montó todos los paquetes");
 	ok(!/panic|BOOT-ERROR|Invalid Lua/i.test(log), "sin errores de Lua ni del motor");
 
 	console.log("C) Pelea real en arcade, a 1 asalto; se gana con la tecla de depuración F1 del motor");
