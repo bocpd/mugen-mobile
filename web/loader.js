@@ -441,7 +441,7 @@
 		showStatus(remote && local && remote !== local
 			? "Update found (" + local + " → " + remote + ") — re-downloading…"
 			: "Re-downloading game files…", true);
-		const assets = ["index.html", "main.js", "loader.js", "fs-shim.js", "touch.js",
+		const assets = ["index.html", "main.js", "loader.js", "fs-shim.js", "controles.js", "controles.config.json", "movil.js",
 			"wasm_exec.js", "ikemen.wasm", "content.zip"];
 		await Promise.allSettled(assets.map((a) => fetch(a, { cache: "reload" })));
 		showStatus("Restarting with the latest build…", true);

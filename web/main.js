@@ -20,7 +20,7 @@ window.__ikemenBootLog = [];
 		overlay.classList.remove("hidden");
 		errorBox.style.display = "block";
 		errorBox.textContent = text;
-		setStatus("Failed to start");
+		setStatus("No se pudo iniciar");
 	}
 
 	function fmtMB(n) { return (n / (1024 * 1024)).toFixed(1) + " MB"; }
@@ -29,9 +29,9 @@ window.__ikemenBootLog = [];
 		const dlProgress = (loaded, total) => {
 			if (total > 0) {
 				setProgress(loaded / total);
-				setStatus("Downloading content… " + fmtMB(loaded) + " / " + fmtMB(total));
+				setStatus("Descargando contenido… " + fmtMB(loaded) + " / " + fmtMB(total));
 			} else {
-				setStatus("Downloading content… " + fmtMB(loaded));
+				setStatus("Descargando contenido… " + fmtMB(loaded));
 			}
 		};
 		// Lazy mode (default): mount only content.zip's central directory and
@@ -44,7 +44,7 @@ window.__ikemenBootLog = [];
 			await mountZip("content.zip", "/ikemen", dlProgress);
 			console.log("fs: eager mode forced (?eager=1)");
 		} else {
-			setStatus("Fetching content index…");
+			setStatus("Preparando…");
 			const res = await mountZipIndex("content.zip", "/ikemen", { onProgress: dlProgress });
 			if (res.lazy) {
 				mode = "lazy";
@@ -56,11 +56,11 @@ window.__ikemenBootLog = [];
 				// video/ik_logo.webm as the boot storyboard, see
 				// content/data/ikemen1/system.def). chars/, stages/ and
 				// sound/ (the 5.7 MB soundfont) stay lazy.
-				setStatus("Downloading core data…");
+				setStatus("Descargando el juego…");
 				await prefetchLazy("/ikemen", ["data/", "font/", "external/", "video/"], (done, total) => {
 					if (total > 0) {
 						setProgress(done / total);
-						setStatus("Downloading core data… " + fmtMB(done) + " / " + fmtMB(total));
+						setStatus("Descargando el juego… " + fmtMB(done) + " / " + fmtMB(total));
 					}
 				});
 				const st = globalThis.__fsLazyStats;
@@ -79,7 +79,7 @@ window.__ikemenBootLog = [];
 
 		globalThis.process.chdir("/ikemen");
 
-		setStatus("Loading engine… (" + (mode === "lazy" ? "streaming content on demand" : "full bundle downloaded") + ")");
+		setStatus("Cargando el motor…");
 		const go = new Go();
 		go.argv = ["ikemen"];
 		let result;
@@ -91,6 +91,9 @@ window.__ikemenBootLog = [];
 			if (!resp.ok) throw new Error("ikemen.wasm: HTTP " + resp.status);
 			result = await WebAssembly.instantiate(await resp.arrayBuffer(), go.importObject);
 		}
+
+		// MUGEN MOBILE: en teléfono, esperar un toque antes de lanzar el motor (audio en iPhone).
+		if (window.__esperarToque) { setStatus("Listo"); await window.__esperarToque(); }
 
 		overlay.classList.add("hidden");
 		showControlsHint();
@@ -132,7 +135,7 @@ window.__ikemenBootLog = [];
 function showControlsHint() {
 	if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
 	const el = document.createElement("div");
-	el.textContent = "Enter = confirm/start · Arrows = move · Z X C / A S D = attack · Esc = back · F8 = load game";
+	el.textContent = "Enter = aceptar · Flechas = mover · Z X C / A S D = atacar · Esc = atrás";
 	el.style.cssText = "position:fixed;left:50%;bottom:2.2rem;transform:translateX(-50%);" +
 		"background:rgba(10,10,14,.85);color:#ddd;padding:.55em 1.1em;border-radius:2em;" +
 		"font:14px/1.4 system-ui,sans-serif;z-index:40;pointer-events:none;transition:opacity .6s;white-space:nowrap";

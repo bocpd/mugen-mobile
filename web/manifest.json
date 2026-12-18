@@ -1,7 +1,7 @@
 {
-	"name": "Ikemen GO",
-	"short_name": "Ikemen GO",
-	"description": "Ikemen GO fighting-game engine, running in the browser.",
+	"name": "MUGEN MOBILE",
+	"short_name": "MUGEN",
+	"description": "Juego de pelea 2D en el navegador.",
 	"start_url": "./",
 	"scope": "./",
 	"display": "fullscreen",

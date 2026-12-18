@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
-<title>Ikemen GO</title>
+<title>MUGEN MOBILE</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Crect%20width='16'%20height='16'%20rx='3'%20fill='%23000'/%3E%3Cpath%20d='M4%203h3v10H4zM9%203h3v10H9z'%20fill='%23e33'/%3E%3C/svg%3E">
 <!-- Installable / fullscreen on mobile: manifest for Android home-screen +
      fullscreen; apple-* tags for iPhone (which lacks element fullscreen) so
@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Ikemen GO">
+<meta name="apple-mobile-web-app-title" content="MUGEN MOBILE">
 <link rel="apple-touch-icon" href="icons/ikemen-180.png">
 <style>
 	html, body {
@@ -86,6 +86,9 @@
 		pointer-events: none;
 	}
 	#credit a { color: #777; pointer-events: auto; }
+	/* En teléfono el crédito se ve solo mientras carga: durante el juego estorba a los controles. */
+	html.mm-tactil #overlay.hidden ~ #credit { display: none; }
+	html, body { -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
 	#error {
 		display: none;
 		max-width: min(90vw, 700px);
@@ -106,16 +109,17 @@
 	<canvas id="ikemen-canvas" width="1280" height="720"></canvas>
 </div>
 <div id="overlay">
-	<h1>IKEMEN GO</h1>
+	<h1>MUGEN MOBILE</h1>
 	<div id="progress-track"><div id="progress-bar"></div></div>
-	<div id="status">Starting&hellip;</div>
+	<div id="status">Iniciando&hellip;</div>
 	<pre id="error"></pre>
 </div>
-<div id="credit"><a href="https://github.com/ikemen-engine/Ikemen-GO">Ikemen GO</a> &mdash; engine MIT, assets CC-BY 3.0 Ikemen team &middot; <a href="https://github.com/mathmati/fiiight">browser port</a></div>
+<div id="credit">Motor <a href="https://github.com/ikemen-engine/Ikemen-GO">Ikemen GO</a> (MIT) &middot; recursos CC-BY 3.0 equipo Ikemen &middot; <a href="https://github.com/mathmati/fiiight">port web</a></div>
 <script src="wasm_exec.js"></script>
 <script src="fs-shim.js"></script>
 <script src="main.js"></script>
-<script src="touch.js"></script>
+<script src="controles.js"></script>
+<script src="movil.js"></script>
 <script src="loader.js"></script>
 <script src="fullscreen.js"></script>
 </body>
