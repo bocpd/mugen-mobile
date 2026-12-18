@@ -24,7 +24,9 @@ case "${1:-}" in
 			exit 1
 		fi
 		git push origin HEAD:main
-		echo "Subido. GitHub tarda unos 3 minutos en reconstruir y publicar."
+		echo "Subido. GitHub tarda unos 3 minutos en reconstruir y publicar en:"
+		echo "  https://bocpd.github.io/mugen-mobile/"
+		echo "Progreso: https://github.com/bocpd/mugen-mobile/actions"
 		;;
 	*) sed -n '2,6p' "$0"; exit 2 ;;
 esac
