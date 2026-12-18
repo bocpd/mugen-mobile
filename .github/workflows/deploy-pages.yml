@@ -6,9 +6,9 @@
 # Source: "Deploy from a branch" -> Branch: gh-pages / (root).
 name: Deploy to GitHub Pages
 
+# Se lanza a mano (lo hace `bash juego.sh publicar`): en este repo la subida a
+# main no lo disparaba sola.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

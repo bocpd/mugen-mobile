@@ -3,7 +3,7 @@
 #   bash juego.sh compilar    compila el motor y empaqueta el contenido en web/
 #   bash juego.sh contenido   solo reempaqueta el contenido (rápido, sin recompilar)
 #   bash juego.sh probar      levanta el juego en http://localhost:8080
-#   bash juego.sh publicar    compila, y sube a GitHub; GitHub reconstruye y publica solo
+#   bash juego.sh publicar    compila, y sube a GitHub y espera a que quede publicado
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
@@ -24,9 +24,12 @@ case "${1:-}" in
 			exit 1
 		fi
 		git push origin HEAD:main
-		echo "Subido. GitHub tarda unos 3 minutos en reconstruir y publicar en:"
-		echo "  https://bocpd.github.io/mugen-mobile/"
-		echo "Progreso: https://github.com/bocpd/mugen-mobile/actions"
+		gh workflow run deploy-pages.yml --repo bocpd/mugen-mobile --ref main
+		sleep 8
+		run_id="$(gh run list --repo bocpd/mugen-mobile --workflow deploy-pages.yml --limit 1 --json databaseId --jq '.[0].databaseId')"
+		echo "GitHub está reconstruyendo el juego (unos 2 minutos)..."
+		gh run watch "$run_id" --repo bocpd/mugen-mobile --exit-status --interval 15 >/dev/null
+		echo "Publicado: https://bocpd.github.io/mugen-mobile/  (la página puede tardar 1 minuto más en refrescarse)"
 		;;
 	*) sed -n '2,6p' "$0"; exit 2 ;;
 esac
