@@ -1,0 +1,68 @@
+{
+ "formato": 1,
+ "personajes": [
+  {
+   "id": "kfm",
+   "nombre": "Kung Fu Man clásico",
+   "archivo": "kfm.zip",
+   "def": "kfm.def",
+   "escenario": null,
+   "version": 1,
+   "tamano": 304120,
+   "memoria": 579505,
+   "sha": "3dd2c9ae6d34e319",
+   "desbloqueable": false,
+   "condicion": null,
+   "orden": 10,
+   "privado": false
+  },
+  {
+   "id": "kfm_zss",
+   "nombre": "Kung Fu Man ZSS",
+   "archivo": "kfm_zss.zip",
+   "def": "kfm_zss.def",
+   "escenario": null,
+   "version": 1,
+   "tamano": 316821,
+   "memoria": 610610,
+   "sha": "16f1297d14ccafa6",
+   "desbloqueable": false,
+   "condicion": null,
+   "orden": 20,
+   "privado": false
+  },
+  {
+   "id": "suavedude",
+   "nombre": "Suave Dude",
+   "archivo": "suavedude.zip",
+   "def": "suavedude.def",
+   "escenario": null,
+   "version": 1,
+   "tamano": 1187470,
+   "memoria": 2023953,
+   "sha": "41b22a80be9cb7e9",
+   "desbloqueable": true,
+   "condicion": {
+    "tipo": "victorias",
+    "cantidad": 3
+   },
+   "orden": 30,
+   "privado": false
+  },
+  {
+   "id": "muneco",
+   "nombre": "Muneco",
+   "archivo": "muneco.zip",
+   "def": "muneco.def",
+   "escenario": null,
+   "version": 1,
+   "tamano": 311720,
+   "memoria": 861233,
+   "sha": "f9b0b7d105af16c6",
+   "desbloqueable": false,
+   "condicion": null,
+   "orden": 200,
+   "privado": false
+  }
+ ]
+}

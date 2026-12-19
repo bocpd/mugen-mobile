@@ -1,0 +1,40 @@
+{
+	"_ayuda": "Disposición de los controles táctiles. Cambia valores, guarda, y corre: bash juego.sh publicar. Las medidas 'tamano' son [mínimo en px, porcentaje del lado corto de la pantalla, máximo en px].",
+
+	"palanca": {
+		"tamano": [124, 38, 190],
+		"margenIzquierdo": 18,
+		"margenInferior": 18,
+		"zonaMuerta": 0.24,
+		"_zonaMuerta": "Fracción del radio en la que la palanca no marca dirección (0 a 0.5). Más alto = hay que mover más el pulgar.",
+		"anchoDiagonal": 45,
+		"_anchoDiagonal": "Grados que ocupa cada diagonal (de 30 a 60). Más alto = las diagonales salen más fácil; más bajo = arriba/abajo/lados más fáciles.",
+		"zonaDeToque": { "ancho": 0.45, "alto": 0.80 },
+		"_zonaDeToque": "Parte de la pantalla (desde la esquina inferior izquierda) donde un toque agarra la palanca aunque no caiga encima del dibujo."
+	},
+
+	"botones": {
+		"tamano": [46, 13, 66],
+		"margenDerecho": 14,
+		"margenInferior": 14,
+		"_lista": "x e y son la posición del centro de cada botón, medida desde la esquina inferior derecha, en 'diámetros de botón'. tecla es la tecla que simula.",
+		"lista": [
+			{ "etiqueta": "A", "tecla": "KeyZ", "x": 2.75, "y": 0.55 },
+			{ "etiqueta": "B", "tecla": "KeyX", "x": 1.70, "y": 0.80 },
+			{ "etiqueta": "C", "tecla": "KeyC", "x": 0.65, "y": 1.05 },
+			{ "etiqueta": "X", "tecla": "KeyA", "x": 2.90, "y": 1.60 },
+			{ "etiqueta": "Y", "tecla": "KeyS", "x": 1.85, "y": 1.85 },
+			{ "etiqueta": "Z", "tecla": "KeyD", "x": 0.80, "y": 2.10 }
+		]
+	},
+
+	"sistema": [
+		{ "etiqueta": "ATRÁS", "tecla": "Escape" },
+		{ "etiqueta": "START", "tecla": "Enter" }
+	],
+
+	"vibracion": { "activa": true, "milisegundos": 12 },
+	"_vibracion": "Solo vibra en Android. iPhone no deja vibrar a las páginas web.",
+
+	"opacidad": 1.0
+}
